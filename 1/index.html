@@ -129,7 +129,7 @@ body.cook nav{display:none}
 .stp{background:var(--card);border-radius:12px;padding:14px;display:grid;gap:12px}.stp .row>.sub{flex:1 1 130px;min-height:50px;background:#7d2c49;border-color:#a8486a;padding:6px 8px}
 .xl{display:grid;grid-template-columns:1fr 1fr;font-size:15px;font-weight:500;border:1px solid #c9a96a;background:#c9a96a;gap:1px;max-width:340px;width:100%;justify-self:center;text-align:center;color:#3a0d22}.xl b{background:#7d2c49;color:#fff;padding:4px}.xl i{background:#fff6d6;font-style:normal;padding:5px}
 .uf{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}label.go{display:grid;place-items:center;cursor:pointer;text-align:center}.uf:focus-visible+.go{outline:3px solid var(--ink);outline-offset:2px}
-#msg{width:max-content}.err{background:#fff3ea;color:#7a1630;font-weight:600;border-radius:10px;padding:12px 14px;overflow-wrap:anywhere}.prev{max-height:250px;overflow-y:auto;background:#3a0d22;border:0;border-radius:8px;padding:0 6px}.bad{margin:0;padding-left:20px;color:var(--soft);overflow-wrap:anywhere}
+#msg{width:max-content}.err{background:#fff3ea;color:#7a1630;font-weight:600;border-radius:10px;padding:12px 14px;overflow-wrap:anywhere}.spl{display:grid;gap:10px;max-height:340px;overflow-y:auto}.spl>div{background:#3a0d22;border-radius:10px;padding:8px;display:grid;gap:7px}.spl p{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.spl p:first-child{flex-wrap:nowrap}.spl input{flex:1;min-width:0}.spl .ic{flex:none}.spl .sub{min-height:44px;padding:4px 14px;background:var(--mint);border-color:var(--mint);color:#1d0611}#sp[hidden]{display:none}.prev{max-height:250px;overflow-y:auto;background:#3a0d22;border:0;border-radius:8px;padding:0 6px}.bad{margin:0;padding-left:20px;color:var(--soft);overflow-wrap:anywhere}
 .wk{background:var(--card);border-radius:12px;padding:11px 12px 10px;display:grid;gap:8px}.wk h3{line-height:1.3}.wk .rh{align-items:center}.wk .sub{min-height:44px;margin:-8px -5px -8px 0;padding:0 10px;border:0;color:var(--soft)}
 .wn{display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:5px}.wn button{background:#270715;border-radius:9px;font-weight:700;min-height:48px;padding:0}.wn .me{box-shadow:inset 0 0 0 2px var(--mint)}
 .wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;line-height:1.3;color:var(--soft)}.wd i,.fw{display:block;width:30px;height:30px;margin:0 auto 3px}.wd i{border-radius:50%;border:9px solid var(--card);background:var(--line)}.wd .now{color:var(--mint);font-weight:700}
@@ -345,7 +345,7 @@ const elOf=w=>{let h=0;for(const c of w)h+=c.charCodeAt(0);return EK[h%EK.length
 const DV=new Map(),LIST={b0:BASE};{const D=JSON.parse($('#dk').textContent);for(const k in D)LIST[k]=D[k].map((a,i)=>{const f=k+'-'+(Math.floor(i/20)+1);DV.set(a[0],[a[5],a[6],f]);DV.set(a[3],[a[7],a[8],f]);return{w:a[0],ko:a[1],el:elOf(a[0]),ch:a[2].split('-'),ex:a[3],exk:a[4]}})}
 const DICT=new Map(Object.values(LIST).flat().map(o=>[o.w,o]));
 // 내가 넣은 단어: 준비된 단어장에도 있으면 예문·소리 조각·녹음을 빌려 옴
-const asWord=m=>{const b=DICT.get(m.w);return{w:m.w,ko:m.ko,el:b?b.el:elOf(m.w),ch:b?b.ch:cut(m.w),ex:m.ex||(b?b.ex:''),exk:m.ex?m.exk||'':b?b.exk:''}};
+const asWord=m=>{const b=DICT.get(m.w);return{w:m.w,x:b?0:m.x,ko:m.ko,el:b?b.el:elOf(m.w),ch:b?b.ch:cut(m.w),ex:m.ex||(b?b.ex:''),exk:m.ex?m.exk||'':b?b.exk:''}};
 const deckW=id=>{const l=LIST[id],k=id==='e1'?S.from*LVN:0;return k?[...l.slice(k),...l.slice(0,k)]:l};
 const shelf=()=>[...S.books.map(b=>({id:b.id,n:b.n,c:'#3f8df0',on:b.on,mine:true,w:b.w})),...DECKS.map(d=>{const z=d[0]==='e1'&&LVS[S.from];return{id:d[0],n:d[1],pal:z?z[1]:d[2],c:z?z[2]:d[3],lv:d[4],sub:z?`1탄 · ${z[0]}부터`:'',on:!!S.on[d[0]],w:deckW(d[0])}})];
 // 켜 둔 단어장의 단어를 모두. 내 단어장이 먼저, 겹치면 한 번만
@@ -600,7 +600,7 @@ const vend=()=>{const a=words(),dr=a.filter(o=>lv(o.w)>0),nw=a.filter(o=>!lv(o.w
 const plan=()=>{const t=today(),v=vend(),D=day();return{all:v.a,v,due:v.dr.filter(o=>S.w[o.w].due<=t).sort((a,b)=>S.w[a.w].due-S.w[b.w].due),neu:v.nw.slice(0,Math.max(0,Math.min(DMAX,S.per+(D.x||0))-D.n))}};
 // 100개를 다 뽑고, 하나도 빠짐없이 다음 날 다시 만났으면 보스
 const bossRdy=()=>{if(S.boss)return true;const v=vend(),t=today();return v.dr.length>=CAP&&v.dr.filter(o=>S.w[o.w].lv>1||S.w[o.w].r).length>=CAP&&!v.dr.some(o=>S.w[o.w].due<=t)};
-const objOf=([w,ko])=>words().find(o=>o.w===w)||(DICT.get(w)&&DICT.get(w).ko===ko?DICT.get(w):asWord({w,ko}));
+const objOf=([w,ko,x])=>words().find(o=>o.w===w)||(DICT.get(w)&&DICT.get(w).ko===ko?DICT.get(w):asWord({w,ko,x}));
 const wst=o=>{const w=S.w[o.w];return S.fin[o.w]?['다 외움',5]:!w?['새 단어',1]:w.lv>1?['보스 기다림',4]:['외우는 중',2]};
 const tagW=o=>{const[n,g]=wst(o);return`<span class="tag g${g}" style="--c:var(--g${g})">${n}</span>`};
 const vmBox=(v=vend())=>{const c=[...Array(v.ok).fill('r'),...Array(v.dr.length-v.ok).fill('d'),...Array(v.nw.length).fill('n')].slice(0,CAP);while(c.length<CAP)c.push('');
@@ -639,7 +639,7 @@ const vmTap=d=>{if(d.from!=null){S.from=+d.from;rebook();save();sfx.tap();const 
 const BOSS=[{n:'자판기 대왕',k:'boss',i:0,c:['#ff7a4a','#ffd94a'],s:1.85},{n:'자판기 해적왕',k:'boss',i:1,c:['#3fae9a','#ff6f6f'],s:1.85}];
 const bossOf=()=>BOSS[S.no>2?1:0];
 const bossGo=()=>{if(!bossRdy())return open('go');
-  if(!S.boss){const l=shuf(vend().dr.filter(o=>S.w[o.w].lv>1||S.w[o.w].r)).slice(0,CAP).map(o=>[o.w,o.ko]);S.boss={n:l.length,l,x:0,first:1}}
+  if(!S.boss){const l=shuf(vend().dr.filter(o=>S.w[o.w].lv>1||S.w[o.w].r)).slice(0,CAP).map(o=>o.x?[o.w,o.ko,1]:[o.w,o.ko]);S.boss={n:l.length,l,x:0,z:l.filter(o=>o[2]).length,first:1}}
   const k=S.boss,r=k.l.slice(0,(k.l.length-1)%20+1).map(objOf);S.mp=MP;save();warm(r);
   B={q:[{k:'intro',o:r[0]},...r.map(o=>({k:'pick',o}))],hp:r.length,max:r.length,combo:0,best:0,us:[],done:{},boss:1};
   foe=bossOf();setBg('dungeon');st.in=0;st.dead=false;st.hit=0;mode='home';seq++;ISLE.hide();KV.hide();K=null;document.body.classList.remove('cook','isle','noscene','pick');tab='go';drawNav();document.body.classList.add('battle');size();bhud();sfx.boss();if(!calm)st.shake=14;next()};
@@ -649,13 +649,13 @@ const boom=()=>{const{u,gy,fx:mx}=pos();burst(mx,gy-u*9,90,[...foe.c,'#ffd94a'],
 const bossRound=()=>{const k=S.boss;if(!k.l.length)return bossWin();B=null;boom();if(!calm)st.shake=16;sfx.up(4);cheer=2;
   put(`<div class="mid"><h2>${foe.n}, 휘청!</h2><p class="soft">남은 체력 ${k.l.length}/${k.n}</p></div>${bloom()}<div class="mp"><i style="height:20px"><b style="width:${k.l.length/k.n*100}%;background:var(--coral)"></b></i></div><button class="go hunt" data-a="bossgo">계속 싸우기</button><button class="sub" data-tab="go" style="min-height:52px">쉬었다가 이어서 하기</button>`)};
 const bossWin=()=>{const k=S.boss,ok=k.n-k.x,g=[];st.dead=true;boom();for(const w of[.35,.75,1.2]){fx(.7,p=>{const{u,gy}=pos();for(let i=0;i<5;i++)pd('nova',CC[i],W*(.12+i*.19),gy*(.25+(i*37%50)/100),u*(8+p*26),p*2+i,1-p)},w)}
-  S.boss=null;S.no++;S.wins+=2;const end=S.no>3&&!pieceAt(S.no),co=end?500:300,tk=end?5:3;S.gold+=co;S.tk+=tk;let isl=0;
+  S.boss=null;S.no++;S.wins+=2;const end=S.no>3&&!pieceAt(S.no),pay=(k.z||0)*2>k.n?1-k.z/k.n:1,co=Math.round((end?500:300)*pay),tk=Math.round((end?5:3)*pay);S.gold+=co;S.tk+=tk;let isl=0;
   if(S.no<=3){const a=Math.min(2,S.no-1);if(S.isle.land<a){S.isle.nw=S.isle.land;S.isle.land=a;g.push('마을 섬 땅이 넓어졌어')}if(S.no===3&&!S.isle2){S.isle2=newPir();isl=1;g.push('해적 섬이 나타났어')}}
   else if(pieceAt(S.no)){S.isle2.nw=S.isle2.land;S.isle2.land++;isl=1;g.push('해적 섬에 땅 한 조각이 떠올랐어')}
   if(S.no===21&&S.isle.land<3){S.isle.nw=S.isle.land;S.isle.land=3;g.push('마을 섬도 끝까지 넓어졌어')}
   const nw=GOODS.filter(x=>x.u&&(x.i?S.isle2&&isl&&x.u===S.isle2.land:x.u===S.no));if(nw.length)g.push('새 물건: '+nw.map(x=>x.n).join(', '));
   const sail=isl&&!S.at;if(isl)S.at=1;else if(S.no<=3)S.at=0;save();sfx.win();setTimeout(()=>sfx.up(5),500);cheer=5;hud.innerHTML='';document.body.classList.remove('battle');drawNav();
-  put(`<div class="mid"><h1>${foe.n} 격파!</h1><p>단어 <b style="color:var(--g4)">${ok}개</b>를 완전히 외웠어.${k.x?`<br><span class="soft">${k.x}개는 다음 자판기에서 한 번 더 만나.</span>`:' 하나도 안 틀렸어!'}</p><p><span class="coin" style="font-size:22px"><i></i>+${co}</span> <span class="soft">뽑기권 ${tk}장</span></p></div>${bloom()}
+  put(`<div class="mid"><h1>${foe.n} 격파!</h1><p>단어 <b style="color:var(--g4)">${ok}개</b>를 완전히 외웠어.${k.x?`<br><span class="soft">${k.x}개는 다음 자판기에서 한 번 더 만나.</span>`:' 하나도 안 틀렸어!'}</p>${co?`<p><span class="coin" style="font-size:22px"><i></i>+${co}</span>${tk?` <span class="soft">뽑기권 ${tk}장</span>`:''}</p>`:'<p class="soft">사전에 없는 단어만 나와서 이번엔 코인이 없어.</p>'}</div>${bloom()}
   ${g.length?`<ul class="gift">${g.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${S.no===21?'<p class="mid" style="font-weight:700">자판기 20대를 비웠어. 1탄을 전부 깼어!</p>':''}
   <button class="go" data-tab="isle">${sail||S.no===3?'해적 섬으로 떠나기':'섬에 가 보기'}</button><button class="sub" data-tab="book" style="min-height:52px">새 자판기 채우기</button>`);B=null};
 const rowW=(o,t,del)=>`<div><button class="ic" data-say="${esc(o.w)}" aria-label="${esc(o.w)} 듣기">${SPK}</button><div class="t"><span class="en">${esc(o.w)}</span> ${esc(o.ko)}</div>${t!=null?tagW(o):''}${del?`<button class="ic" data-del="${esc(o.w)}" aria-label="${esc(o.w)} 빼기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#f0c4bd" stroke-width="3"/></svg></button>`:''}</div>`;
@@ -669,7 +669,30 @@ let UP=null,DL=null;
 const FORM=()=>{const s=atob($('#fx').textContent.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
 // 파일 저장: claude.ai 안에서는 저장 기능을 빌려 쓰고, 파일을 바로 연 화면에서는 보통 내려받기
 const dl=()=>DL=DL||(window.claude&&window.claude.use?window.claude.use('downloads').catch(()=>null):Promise.resolve({async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}));
-const upv=(err='')=>{UP=null;put(`<div class="bh"><button class="sub" data-tab="${S.pick?'book':'go'}" aria-label="뒤로">←</button><h2>내 단어 넣기</h2></div>
+/* ───────── 철자 살펴보기 ───────── */
+let SPL=null,SPQ=null,SPR=[];
+const spell=()=>SPQ=SPQ||fetch('spell.txt').then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{const m=new Map();t.split('\n\n').forEach((b,i)=>{let p='';for(const l of b.split('\n'))if(l){p=p.slice(0,l.charCodeAt(0)-65)+l.slice(1);m.set(p,i)}});if(m.size<5e4)throw 0;return SPL=m}).catch(()=>{SPQ=null;return null});
+const PRE=/^(?:co|re|ex|pre|non|anti|mid|self|semi|multi|post|sub|un|pro|bi|tri|e)$/;
+// 띄어 쓴 말은 낱말마다 봄. 붙임표가 있으면 앞가지(re-, non-)와 한 글자(T-shirt)도 봐줌
+const okSp=w=>!SPL||DICT.has(w)||PROPER.has(w.toLowerCase())||w.toLowerCase().split(' ').every(t=>{const p=t.split('-');return p.every(x=>!x||SPL.has(x)||SPL.has(x.replace(/'s?$/,''))||p.length>1&&(x.length===1||PRE.test(x)))});
+// 한 글자만 고치면 되는 말을 찾아 권함. 우리 단어장에 있는 말과 순서만 바뀐 말이 먼저
+const near=w=>{if(/[ -]/.test(w))return w.split(/( |-)/).filter(x=>!/^[ -]$/.test(x)&&!okSp(x)).length===1?w.split(/( |-)/).reduce((a,x)=>{if(/^[ -]$/.test(x)||okSp(x))return a.map(y=>y+x);const n=near(x);return n.flatMap(y=>a.map(z=>z+y))},['']).slice(0,2):[];
+  w=w.toLowerCase();if(w.length<3||w.length>20)return[];const c=new Map(),AZ='abcdefghijklmnopqrstuvwxyz',V=x=>/[aeiou]/.test(x),put=(x,k)=>{if(x!==w&&x[0]===w[0]&&SPL.has(x)){const v=k+SPL.get(x)*3;if(!(c.get(x)<=v))c.set(x,v)}};
+  for(let i=0;i<=w.length;i++){const a=w.slice(0,i),b=w.slice(i);if(b){put(a+b.slice(1),b[0]===a.slice(-1)?1:2.5);if(b[1])put(a+b[1]+b[0]+b.slice(2),0);for(const l of AZ)put(a+l+b.slice(1),V(l)&&V(b[0])?1:2.6)}for(const l of AZ)put(a+l+b,l===a.slice(-1)||l===b[0]?.9:V(l)?1.6:2.4)}
+  return[...c].sort((a,b)=>a[1]-b[1]).slice(0,2).map(x=>x[0])};
+const BADK='씨팔|시팔|쓰발|씹할|씹새|씹년|씹창|개새끼|개새기|개색끼|개쉐이|병신|븅신|지랄|좆|존나|썅|쌍년|쌍놈|미친년|미친놈|엠창|느금마|니애미|니애비|호로새끼|ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅄ|ㅈㄹ|ㅈㄴ|ㅅㄲ'.normalize('NFKC'),BKR=new RegExp(BADK+'|(?:^|[^날저가글])씨발|(?:^|[^가-힣])시발(?![점역지표택행생])'),BKW=new RegExp('^(?:[시씨]발|'+BADK+')(?:[년놈아]|새끼)?$');
+const BER=/fuck|^(?:bull|dip|horse)?shit(?:ty|s)?$|^bitch(?:es|y)?$|^assholes?$|^cunts?$|^nigg(?:er|a)s?$|^fagg?ots?$|^whores?$|^sluts?$|^porn|^s+h?ib+al$/i;
+const rude=t=>{t=String(t||'').normalize('NFKC');return BKR.test(t)||BKW.test(t.replace(/[^가-힣\u1100-\u11ff]/g,''))||t.split(/[^A-Za-z]+/).some(x=>BER.test(x))};
+const upList=i=>{const b=UP[i],l=$('#bl'+i);if(l)l.innerHTML=b.w.slice(0,300).map(o=>rowW(o)).join('');const c=$('#bc'+i);if(c)c.textContent=b.w.length+'개'+(b.w.length>300?' (앞의 300개만 보여 줬어)':'')+(b.cut?`. 한 권에 ${MAXW}개까지만 넣을 수 있어.`:'');const h=$('#un');if(h)h.textContent=`단어 ${UP.reduce((a,x)=>a+x.w.length,0)}개를 찾았어!`};
+const spv=()=>{const e=$('#sp');if(!e||!UP)return;if(!SPL){e.innerHTML='<p class="soft small">지금은 철자를 못 살펴봤어. 그대로 넣어도 돼.</p>';return}
+  SPR=UP.flatMap((b,i)=>b.w.filter(o=>!okSp(o.w)).map(o=>[o,i]));e.hidden=!SPR.length;
+  e.innerHTML=SPR.length?`<h3>사전에 없는 단어 ${SPR.length}개</h3><p class="soft small">철자를 다시 볼래? 사람 이름 같은 말이면 그대로 둬도 돼. 그대로 넣은 단어는 코인이 안 나와.</p><div class="spl">${SPR.slice(0,40).map(([o],k)=>`<div><p><input type="text" class="en" data-sp="${k}" value="${esc(o.w)}" maxlength="40" aria-label="${esc(o.ko)} 철자" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="ic" data-spx="${k}" aria-label="${esc(o.w)} 빼기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#f0c4bd" stroke-width="3"/></svg></button></p><p><span class="soft small">${esc(o.ko)}</span>${near(o.w).map(w=>`<button class="sub en" data-fix="${k}" data-to="${esc(w)}">${esc(w)}</button>`).join('')}</p></div>`).join('')}</div>${SPR.length>40?`<p class="soft small">앞의 40개만 보여 줬어.</p>`:''}`:''};
+// v가 없으면 그 단어를 뺌
+const spFix=(k,v)=>{const x=SPR[k];if(!UP||!x)return;const[o,i]=x,b=UP[i];
+  if(v!=null){const w=toEn(v,o.ko);if(!w||rude(w)){toast('영어 단어로 적어 줘.');return spv()}if(w===o.w)return;if(b.w.some(y=>y!==o&&y.w===w))v=null;else{o.w=w;if(okSp(w)){sfx.tap();toast(`${w}, 고쳤어!`)}}}
+  if(v==null)b.w=b.w.filter(y=>y!==o);if(!UP.some(y=>y.w.length))return upv();upList(i);spv()};
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.sp;if(k!=null)spFix(+k,e.target.value)});
+const upv=(err='')=>{UP=null;spell();put(`<div class="bh"><button class="sub" data-tab="${S.pick?'book':'go'}" aria-label="뒤로">←</button><h2>내 단어 넣기</h2></div>
   ${err?`<p class="err" role="alert">${esc(err)}</p>`:''}
   <section class="stp"><h3>1. 양식에 적기</h3><p class="soft small">엑셀이나 구글 시트에 영어와 뜻만 적으면 돼. 가지고 있는 엑셀 파일이 있으면 그대로 올려도 좋아.</p>
   <div class="xl en" aria-hidden="true"><b>영어</b><b>뜻</b><i>apple</i><i>사과</i><i>look for</i><i>~을 찾다</i></div>
@@ -677,15 +700,17 @@ const upv=(err='')=>{UP=null;put(`<div class="bh"><button class="sub" data-tab="
   <section class="stp"><h3>2. 한 번에 올리기</h3><input type="file" id="uf" class="uf" multiple><label class="go" for="uf">파일 고르기</label><p class="soft small mid">엑셀(xlsx), CSV, 글자 파일. 여러 개도 한 번에 돼.</p></section>
   <details ${draft?'open':''}><summary>파일 없이 붙여 넣기</summary><p class="soft small">카톡이나 표에서 복사한 단어를 그대로 붙여 넣어 줘. 한 줄에 하나씩.</p><label for="ta">단어 목록</label><textarea id="ta" placeholder="achieve 이루다&#10;look for 찾다" autocapitalize="off" spellcheck="false">${esc(draft)}</textarea><button class="go" data-a="paste" style="width:100%">단어 읽기</button></details>`);
   dl().then(d=>{const b=$('#fdl');if(b)b.hidden=!d})};
-const found=(l,err=[])=>{l=l.map(b=>({...b}));const ok=l.filter(b=>b.w.length),bad=l.flatMap(b=>b.bad||[]);
-  if(!ok.length)return upv(err[0]||'영어와 뜻을 못 찾았어. 첫 줄에 "영어", "뜻"이라고 적고 그 아래에 단어를 적어 줘.');
+const found=async(l,err=[])=>{if(!SPL){put('<p class="mid soft" style="padding:40px 0">단어를 읽는 중…</p>');const me=seq;await Promise.race([spell(),new Promise(z=>setTimeout(z,8e3))]);if(me!==seq)return}
+  let nr=0;l=l.map(b=>({...b,n:rude(b.n)?'내 단어장':b.n,w:b.w.filter(o=>!(rude(o.w)||rude(o.ko))||!++nr).map(o=>rude(o.ex)||rude(o.exk)?{w:o.w,ko:o.ko}:{...o})}));const ok=l.filter(b=>b.w.length),bad=l.flatMap(b=>b.bad||[]).filter(x=>!rude(x));
+  if(!ok.length)return upv(nr&&!err[0]?'넣을 수 없는 말이야. 다른 단어로 해 보자.':err[0]||'영어와 뜻을 못 찾았어. 첫 줄에 "영어", "뜻"이라고 적고 그 아래에 단어를 적어 줘.');
   const seen=new Set();ok.forEach(b=>{let n=b.n.slice(0,30),k=2;while(seen.has(n))n=b.n.slice(0,27)+' '+k++;seen.add(n);b.n=n});UP=ok;const sum=ok.reduce((a,b)=>a+b.w.length,0),dup=ok.reduce((a,b)=>a+(b.dup||0),0);
-  put(`<div class="mid"><h2>단어 ${sum}개를 찾았어!</h2><p class="soft">${ok.length>1?`단어장 ${ok.length}권이야. `:''}맞는지 한번 봐 줘.</p></div>
+  put(`<div class="mid"><h2 id="un">단어 ${sum}개를 찾았어!</h2><p class="soft">${ok.length>1?`단어장 ${ok.length}권이야. `:''}맞는지 한번 봐 줘.</p></div>
   ${err.map(e=>`<p class="err" role="alert">${esc(e)}</p>`).join('')}
-  ${ok.map((b,i)=>`<section class="stp"><label for="bn${i}">단어장 이름</label><input type="text" id="bn${i}" maxlength="30" value="${esc(b.n)}"><p class="soft small" id="bs${i}"></p><div class="list prev">${b.w.slice(0,300).map(o=>rowW(o)).join('')}</div><p class="soft small">${b.w.length}개${b.w.length>300?' (앞의 300개만 보여 줬어)':''}${b.cut?`. 한 권에 ${MAXW}개까지만 넣을 수 있어.`:''}</p></section>`).join('')}
+  ${nr?`<p class="soft small mid">넣을 수 없는 말이 든 줄 ${nr}개는 뺐어.</p>`:''}<section class="stp" id="sp" hidden></section>
+  ${ok.map((b,i)=>`<section class="stp"><label for="bn${i}">단어장 이름</label><input type="text" id="bn${i}" maxlength="30" value="${esc(b.n)}"><p class="soft small" id="bs${i}"></p><div class="list prev" id="bl${i}">${b.w.slice(0,300).map(o=>rowW(o)).join('')}</div><p class="soft small" id="bc${i}">${b.w.length}개${b.w.length>300?' (앞의 300개만 보여 줬어)':''}${b.cut?`. 한 권에 ${MAXW}개까지만 넣을 수 있어.`:''}</p></section>`).join('')}
   ${dup?`<p class="soft small">두 번 적힌 단어 ${dup}개는 한 번만 넣을게.</p>`:''}
   ${bad.length?`<details><summary>못 읽은 줄 ${bad.length}개</summary><p class="soft small">영어나 뜻이 빠졌거나 모양이 달라. 이 줄만 빼고 넣을게.</p><ul class="bad">${bad.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
-  <button class="go stick" data-a="upok">자판기에 넣기</button><button class="sub" data-a="up" style="min-height:52px">다시 고르기</button>`);same()};
+  <button class="go stick" data-a="upok">자판기에 넣기</button><button class="sub" data-a="up" style="min-height:52px">다시 고르기</button>`);same();const e=$('#sp');if(e&&!SPL)e.hidden=false;spv()};
 const same=()=>UP&&UP.forEach((b,i)=>{const v=$('#bn'+i).value.trim(),e=$('#bs'+i),h=S.books.some(x=>x.n===v);e.textContent=h?'이름이 같은 단어장이 있어서 거기에 더 넣을게. 외운 기록은 그대로야.':'';e.hidden=!h});
 const take=async fs=>{if(!fs.length)return;put('<p class="mid soft" style="padding:40px 0">단어를 읽는 중…</p>');const me=seq,got=[],err=[];for(const f of fs.slice(0,20))try{got.push(...await readFile(f))}catch(e){err.push(typeof e==='string'?e:`${f.name}: 파일을 못 읽었어. 표를 복사해서 붙여 넣어 줘.`)}if(me===seq)found(got,err)};
 
@@ -723,11 +748,11 @@ const learnUp=(c,good)=>{const id=c.o.w,t=today(),w=S.w[id];
   save()};
 const OOPS=['앗, 주문이 사레들렸어.','지팡이가 재채기했어.','마법이 방귀로 나갔어.','몬스터가 당황했어.','아깝다, 거의 나갈 뻔했어.'];
 const answer=good=>{if(lock)return;lock=true;const c=B.c,o=c.o,me=seq;if(B.boss)bossHit(c,good);else learnUp(c,good);B.q.shift();
-  if(good){const g=c.pr?0:S.re[c.o.w]?1:c.again?3:5;S.gold+=g;B.gold=(B.gold||0)+g;S.mp=Math.max(0,S.mp-1);save();B.combo++;B.best=Math.max(B.best,B.combo);B.hp--;const co=c.k==='teach';if(co)cheer=1.6;strike(co?pal().el:o.el,co?Math.max(4,B.combo):B.combo,co?'합체기!':o.w.toUpperCase()+'!');if(!co||voiceOk)say(o.w,.35);
+  if(good){const g=c.pr||c.o.x?0:S.re[c.o.w]?1:c.again?3:5;S.gold+=g;B.gold=(B.gold||0)+g;S.mp=Math.max(0,S.mp-1);save();B.combo++;B.best=Math.max(B.best,B.combo);B.hp--;const co=c.k==='teach';if(co)cheer=1.6;strike(co?pal().el:o.el,co?Math.max(4,B.combo):B.combo,co?'합체기!':o.w.toUpperCase()+'!');if(!co||voiceOk)say(o.w,.35);
     setTimeout(()=>{if(me===seq&&B)bhud()},300);setTimeout(()=>{if(me===seq&&B)next()},B.boss?1000:1450)}
   else{B.combo=0;B.q.push({...c,again:true});fizzle();bhud();setTimeout(()=>{if(me!==seq||!B)return;lock=false;put(`<p class="mid soft">${OOPS[rnd(OOPS.length)]} 정답은 이거야.</p>${wd(o)}<h2 class="mid">${esc(o.ko)}</h2><div class="mid">${sayB(o.w)}</div><button class="go" data-a="reload">다시 장전</button><p class="mid soft small">이 주문은 조금 뒤에 다시 나와.</p>`);say(o.w)},900)}};
-const win=()=>{if(B.boss)return bossRound();if(B.pr){const f=foe.n;boom();st.dead=true;sfx.win();B=null;hud.innerHTML='';document.body.classList.remove('battle');return put(`<div class="mid"><h1>연습 끝!</h1><p class="soft">${esc(f)}도 숨을 돌리고 있어. 연습은 코인이 없는 대신 기억에 오래 남아.</p></div>${bloom()}${mpBar()}<button class="go" data-tab="isle">내 섬으로 가기</button><button class="sub" data-tab="go" style="min-height:52px">돌아가기</button>`)}const D=day(),got=D.b<3;D.b++;S.wins++;S.gold+=20;B.gold=(B.gold||0)+20;if(got)S.tk++;save();const{u,gy,fx:mx}=pos();st.dead=true;burst(mx,gy-u*9,90,[...foe.c,'#ffd94a'],1.6,120);fx(.8,p=>{pd('smoke','#fff3ea',mx,gy-u*8,u*(24+p*30),p,(1-p)*.95);pd('nova','#ffd94a',mx,gy-u*9,u*(20+p*70),p,1-p)});ring(mx,gy-u*9,'#fff',W*.5);sfx.win();cheer=3;hud.innerHTML='';document.body.classList.remove('battle');drawNav();const P2_=plan(),bs=bossRdy(),left=P2_.due.length+P2_.neu.length;
-  put(`<div class="mid"><h1>${esc(foe.n)} 격파!</h1><p><span class="coin" style="font-size:22px"><i></i>+${B.gold}</span></p><p class="soft">최고 ${B.best}연속${got?', 뽑기권 1장 획득':''}</p></div>${bloom()}${mpBar()}${bs?'<p class="mid" style="font-weight:700">자판기가 덜덜 떨려… 보스가 깨어났어!</p><button class="go hunt" data-a="bossgo">보스와 싸우기</button>':left?`<button class="go ${S.mp>11?'hunt':'eat'}" data-a="${S.mp>11?'fight':'cook'}">${S.mp>11?`한 판 더 (${left}개 남음)`:'배고파! 집에서 요리하기'}</button>`:'<p class="mid" style="font-weight:700">오늘 단어를 다 했어!</p>'}<div class="row" style="flex-wrap:nowrap"><button class="sub" data-tab="isle" style="flex:1;min-height:52px;padding-inline:8px">섬으로</button>${S.tk?'<button class="sub" data-tab="gacha" style="flex:1;min-height:52px;padding-inline:8px">뽑기</button>':''}${left&&S.mp<=11?'':'<button class="sub" data-a="cook" style="flex:1;min-height:52px;padding-inline:8px">요리</button>'}</div>
+const win=()=>{if(B.boss)return bossRound();if(B.pr){const f=foe.n;boom();st.dead=true;sfx.win();B=null;hud.innerHTML='';document.body.classList.remove('battle');return put(`<div class="mid"><h1>연습 끝!</h1><p class="soft">${esc(f)}도 숨을 돌리고 있어. 연습은 코인이 없는 대신 기억에 오래 남아.</p></div>${bloom()}${mpBar()}<button class="go" data-tab="isle">내 섬으로 가기</button><button class="sub" data-tab="go" style="min-height:52px">돌아가기</button>`)}const D=day(),pay=B.us.some(o=>!o.x),got=pay&&D.b<3;if(pay){D.b++;S.gold+=20;B.gold=(B.gold||0)+20}S.wins++;if(!pay)for(const q of[S.isle,S.isle2])if(q)q.it.forEach(i=>{if(i.length>4)i[4]++});if(got)S.tk++;save();const{u,gy,fx:mx}=pos();st.dead=true;burst(mx,gy-u*9,90,[...foe.c,'#ffd94a'],1.6,120);fx(.8,p=>{pd('smoke','#fff3ea',mx,gy-u*8,u*(24+p*30),p,(1-p)*.95);pd('nova','#ffd94a',mx,gy-u*9,u*(20+p*70),p,1-p)});ring(mx,gy-u*9,'#fff',W*.5);sfx.win();cheer=3;hud.innerHTML='';document.body.classList.remove('battle');drawNav();const P2_=plan(),bs=bossRdy(),left=P2_.due.length+P2_.neu.length;
+  put(`<div class="mid"><h1>${esc(foe.n)} 격파!</h1>${B.gold?`<p><span class="coin" style="font-size:22px"><i></i>+${B.gold}</span></p>`:'<p class="soft">사전에 없는 단어만 나와서 이번엔 코인이 없어.</p>'}<p class="soft">최고 ${B.best}연속${got?', 뽑기권 1장 획득':''}</p></div>${bloom()}${mpBar()}${bs?'<p class="mid" style="font-weight:700">자판기가 덜덜 떨려… 보스가 깨어났어!</p><button class="go hunt" data-a="bossgo">보스와 싸우기</button>':left?`<button class="go ${S.mp>11?'hunt':'eat'}" data-a="${S.mp>11?'fight':'cook'}">${S.mp>11?`한 판 더 (${left}개 남음)`:'배고파! 집에서 요리하기'}</button>`:'<p class="mid" style="font-weight:700">오늘 단어를 다 했어!</p>'}<div class="row" style="flex-wrap:nowrap"><button class="sub" data-tab="isle" style="flex:1;min-height:52px;padding-inline:8px">섬으로</button>${S.tk?'<button class="sub" data-tab="gacha" style="flex:1;min-height:52px;padding-inline:8px">뽑기</button>':''}${left&&S.mp<=11?'':'<button class="sub" data-a="cook" style="flex:1;min-height:52px;padding-inline:8px">요리</button>'}</div>
   <div class="list">${B.us.map(o=>`<div><button class="ic" data-say="${esc(o.w)}" aria-label="${esc(o.w)} 듣기">${SPK}</button><div class="t"><span class="en">${esc(o.w)}</span> ${esc(o.ko)}</div>${tagW(o)}</div>`).join('')}</div>`);B=null};
 
 /* ───────── 뽑기 ───────── */
@@ -1164,14 +1189,15 @@ Object.assign(ACT,{
   async form(){const d=await dl();if(!d)return;try{await d.save({filename:'단어장 양식.xlsx',data:FORM()});toast('양식을 저장했어. 다 적으면 다시 올려 줘.')}catch(e){if(!e||e.code!=='declined')toast('여기서는 저장이 안 돼. 양식 복사하기를 써 줘.')}},
   async fcopy(){const t='영어\t뜻\t예문\t예문 뜻\napple\t사과\t\t\nlook for\t~을 찾다\t\t\n';try{await navigator.clipboard.writeText(t);toast('복사했어. 구글 시트나 엑셀의 첫 칸에 붙여 넣어 줘.')}catch(e){draft=t;upv();$('#ta').select();toast('아래 칸의 글을 길게 눌러 복사해 줘.')}},
   paste(){const v=$('#ta').value;if(!v.trim())return toast('단어를 붙여 넣어 줘.');const r=toWords(split(v),true);if(!r.w.length)return toast('"영어 뜻" 모양으로 적어 줘.');found([{n:'내 단어장',...r}])},
-  upok(){if(!UP)return;const back=JSON.stringify(S.books),on=S.on,pick=S.pick;let n=0;const add=[];UP.forEach((b,i)=>{const nm=$('#bn'+i).value.trim()||b.n;let t=[...add,...S.books].find(x=>x.n===nm);if(!t)add.push(t={id:'u'+Date.now().toString(36)+i,n:nm,on:true,w:[]});t.on=true;const m=new Map(t.w.map(x=>[x.w,x]));b.w.forEach(x=>{m.set(x.w,x);again_(x.w);n++});t.w=[...m.values()]});S.books=[...add,...S.books];S.pick=true;rebook();save();
+  upok(){if(!UP)return;UP.forEach(b=>b.w.forEach(o=>{if(SPL&&!okSp(o.w))o.x=1;else delete o.x}));const back=JSON.stringify(S.books),on=S.on,pick=S.pick;let n=0;const add=[];UP.forEach((b,i)=>{let nm=$('#bn'+i).value.trim()||b.n;if(rude(nm))nm='내 단어장';let t=[...add,...S.books].find(x=>x.n===nm);if(!t)add.push(t={id:'u'+Date.now().toString(36)+i,n:nm,on:true,w:[]});t.on=true;const m=new Map(t.w.map(x=>[x.w,x]));b.w.forEach(x=>{m.set(x.w,x);again_(x.w);n++});t.w=[...m.values()]});S.books=[...add,...S.books];S.pick=true;rebook();save();
     if(!canSave){S.books=JSON.parse(back);S.on=on;S.pick=pick;rebook();save();return toast('이 폰에 저장할 자리가 모자라. 단어를 나눠서 올려 줘.')}
     UP=null;draft='';open('book');toast(`자판기에 ${n}개 넣었어!`)}});
 document.addEventListener('change',e=>{if(e.target.id==='uf')take([...e.target.files])});
 document.addEventListener('input',e=>{if(/^bn\d+$/.test(e.target.id))same()});
 document.addEventListener('dragover',e=>{if($('#uf'))e.preventDefault()});
 document.addEventListener('drop',e=>{if($('#uf')){e.preventDefault();take([...e.dataTransfer.files])}});
-const shelfTap=d=>{if(d.pk){pk=d.pk==='b0'?'b0':+d.pk;sfx.tap();const y=panel.scrollTop;pickv();panel.scrollTop=y;return true}
+const shelfTap=d=>{if(d.fix){spFix(+d.fix,d.to);return true}if(d.spx){spFix(+d.spx);return true}
+  if(d.pk){pk=d.pk==='b0'?'b0':+d.pk;sfx.tap();const y=panel.scrollTop;pickv();panel.scrollTop=y;return true}
   if(d.bk){ask=false;bookv(d.bk);return true}
   if(d.on){const b=S.books.find(x=>x.id===d.on),l=shelf();if(l.filter(x=>x.on).length===1&&l.find(x=>x.on).id===d.on){toast('하나는 넣어 둬야 토벌할 수 있어.');return true}if(b)b.on=!b.on;else S.on[d.on]=!S.on[d.on];S.pick=true;rebook();save();sfx.tap();const y=panel.scrollTop;VIEW.book();panel.scrollTop=y;return true}
   if(d.del){const b=S.books.find(x=>x.id===cur.id);b.w=b.w.filter(m=>m.w!==d.del);rebook();if(!b.w.length)return ask=true,ACT.bdel(),true;save();const y=panel.scrollTop;bookv(cur.id,cur.n);panel.scrollTop=y;toast(`${d.del}, 뺐어. 외운 기록은 남아 있어.`);return true}};
